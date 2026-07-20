@@ -1,0 +1,99 @@
+version: 2
+
+models:
+
+  - name: stg_orders
+    description: Staging model for raw orders.
+
+    columns:
+
+      - name: event_id
+        description: Unique event identifier.
+        tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: Customer identifier.
+        tests:
+          - not_null
+
+      - name: product_id
+        description: Product identifier.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+
+      - name: qty
+        description: Quantity ordered.
+        tests:
+          - not_null
+
+      - name: currency
+        description: Transaction currency.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['INR', 'USD', 'GBP', 'AED', 'EUR']
+
+      - name: payment_status
+        description: Payment status.
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['SUCCESS', 'FAILED', 'PENDING']
+
+      - name: event_type
+        description: Event type.
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - ORDER_PLACED
+                  - ORDER_CANCELLED
+                  - ADD_TO_CART
+                  - CHECKOUT
+                  - PAGE_VIEW
+
+      - name: net_amount
+        description: Net payable amount.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 1000000
+
+      - name: email
+        description: Customer email.
+        tests:
+          - dbt_expectations.expect_column_values_to_match_regex:
+              arguments:
+                regex: '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+
+  - name: stg_products
+    description: Staging model for raw products.
+
+    columns:
+
+      - name: product_id
+        description: Product identifier.
+        tests:
+          - unique
+          - not_null
+
+      - name: margin_pct
+        description: Product margin percentage.
+        tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100
+
+      - name: list_price
+        description: Selling price.
+        tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "list_price >= cost_price"

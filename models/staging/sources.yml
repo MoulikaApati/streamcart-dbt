@@ -1,0 +1,44 @@
+version: 2
+sources:
+  - name: raw_streamcart
+    description: Raw StreamCart  data loaded from JSON files.
+    database: STREAMCART_DBT
+    schema: RAW_STREAMCART
+    tables:
+      - name: raw_orders
+        description: RAW customer order events stored as JSON.
+
+
+        freshness:
+          warn_after:
+            count: 12
+            period: hour
+          error_after:
+            count: 24
+            period: hour
+        loaded_at_field: _loaded_at
+
+        columns:
+          - name: DATA
+            description: RAW JSON payload
+
+          - name: _loaded_at
+            description: Timestamp loaded
+
+          - name: _SOURCE
+            description: Source System
+
+      - name: raw_products
+        description: Raw products catalogue data.
+
+        columns:
+          - name: DATA
+            description: Product JSON payload
+
+          - name: _loaded_at
+            description: Load timestamp
+
+          - name: product_id
+            description: product identifier inside JSON
+
+          

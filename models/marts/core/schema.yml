@@ -1,0 +1,24 @@
+version: 2
+
+models:
+
+  - name: dim_customers
+    description: Customer dimension table.
+
+    columns:
+
+      - name: avg_order_value
+        description: Average revenue per successful order.
+        tests:
+          - dbt_expectations.expect_column_mean_to_be_between:
+              arguments:
+                min_value: 0
+                max_value: 100000
+
+  - name: fact_orders
+    description: Fact table containing one row per order line.
+
+    tests:
+      - dbt_expectations.expect_table_row_count_to_be_between:
+          arguments:
+            min_value: 1000
